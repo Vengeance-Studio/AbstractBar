@@ -48,18 +48,26 @@ local function GetCompanionData()
     
     if not rankInfo or not repInfo then return nil end
     
-    -- Calculate current XP progress on this level
-    local currentXP = repInfo.standing - repInfo.reactionThreshold
-    local maxXP = repInfo.nextThreshold - repInfo.reactionThreshold
+    local isMaxLevel = ((rankInfo.currentLevel or 0) >= (rankInfo.maxLevel or 0))
     
-    if maxXP <= 0 then maxXP = 1 end
-    if currentXP < 0 then currentXP = 0 end
+    -- Calculate current XP progress on this level
+    -- At max rank there is no next threshold, so treat the bar as full
+    local currentXP, maxXP
+    if isMaxLevel or not repInfo.nextThreshold then
+        currentXP, maxXP = 1, 1
+    else
+        currentXP = repInfo.standing - repInfo.reactionThreshold
+        maxXP = repInfo.nextThreshold - repInfo.reactionThreshold
+        
+        if maxXP <= 0 then maxXP = 1 end
+        if currentXP < 0 then currentXP = 0 end
+    end
     
     return {
         level = rankInfo.currentLevel or 0,
         currentXP = currentXP,
         maxXP = maxXP,
-        isMaxLevel = (rankInfo.currentLevel >= rankInfo.maxLevel),
+        isMaxLevel = isMaxLevel,
         name = repInfo.name or "Delve Companion",
         companionID = companionID
     }
